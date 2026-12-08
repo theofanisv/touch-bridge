@@ -126,7 +126,8 @@ The top line shows fingers now and the most at once. Clear wipes the canvas.
 |---|---|
 | Touch monitor | ARZOPA portable touch monitor, 1920×1080 |
 | Touch controller | ILITEK, USB `0x222A:0x0001`, HID multitouch digitizer, 10 contacts |
-| Mac | MacBook Pro (Apple silicon, M3 Max), macOS 15.7 |
+| Mac, Apple silicon | MacBook Pro (M3 Max), macOS 15.7 |
+| Mac, Intel | MacBook Pro (2014), macOS 11.7 |
 
 **Other touchscreens are not supported out of the box.** Everything above the input layer is generic: gesture recognition, delivery to apps, system gestures, page swipes and settings. The input layer, though, is tailored to the tested panel in four places:
 
@@ -139,12 +140,29 @@ Portable touch monitors often use ILITEK controllers. If yours reports the same 
 
 ## Requirements
 
-- **macOS 15 (Sequoia).** Developed on 15.7; other versions are untested. TouchBridge relies on undocumented event formats that can change between macOS releases (see [Caveats](#caveats)).
-- **An Apple silicon Mac.** Intel is untested.
-- **A Swift 6 toolchain** (Xcode 16 or later, or the matching command-line tools).
+- **macOS 11 (Big Sur) or later, on an Apple silicon or Intel Mac.** Tested on macOS 15.7 (Apple silicon) and macOS 11.7 (Intel); the versions in between are untested. TouchBridge relies on undocumented event formats that can change between macOS releases (see [Caveats](#caveats)).
 - **No other touchscreen driver** running, such as UPDD or Touchscreen Gestures. They take the panel exclusively, and so does TouchBridge.
+- **To build from source:** a Swift 6 toolchain (Xcode 16 or later, or the matching command-line tools), which needs macOS 14.5 or later. For an older Mac, use the download, or build on a newer Mac and copy the app over.
 
 ## Install
+
+Download the app, or build it yourself.
+
+### Download
+
+1. **Download** the `.zip` from the [latest release](https://github.com/theofanisv/touch-bridge/releases/latest). The same app runs on Apple silicon and Intel Macs with macOS 11 or later.
+2. **Unzip it and move `TouchBridge.app` to Applications** before the first start. Started from Downloads, macOS would run it from a temporary location, and Start at Login would point there.
+3. **Open it.** The app isn't notarized by Apple, which takes a paid developer account, so macOS blocks the first start:
+   - **macOS 15 and later:** open it and choose Done, then choose Open Anyway in System Settings → Privacy & Security.
+   - **macOS 11 to 14:** Control-click the app, choose Open, then Open again.
+4. **Grant permissions.**
+   1. Switch on TouchBridge under Accessibility in System Settings → Privacy & Security (on macOS 11 and 12: System Preferences → Security & Privacy → Privacy). If macOS also asks for Input Monitoring, allow that too.
+   2. Restart TouchBridge, because macOS applies new permissions only to a freshly started app: choose ✋ → Quit TouchBridge, then open it again.
+5. **Touch the screen**, and turn on ✋ → Start at Login to have it start with your Mac.
+
+**To update:** quit TouchBridge, replace the app with the new download, and open it again; macOS asks you to approve each new download once. All downloads are signed with the same certificate, so the permissions stay. Switching between a download and your own build needs them granted again, because the two are signed differently.
+
+### Build from source
 
 1. **Clone the repository.**
    ```bash
@@ -331,6 +349,12 @@ Add `-g` after `open` to keep a diagnostic run in the background.
 
 **A web page ignores touches completely.** It probably listens only for touch events, which browsers on a Mac never produce. TouchBridge reaches web pages as a mouse.
 
+**macOS won't open the downloaded app.** It isn't notarized, so the first start needs your approval; see [Download](#download), step 3.
+
+**After an update there's a TouchBridge crash report (macOS 15).** It's harmless:
+- macOS 15 checks each login item against the build it last ran, so it refuses the first start of the new build ("Launch Constraint Violation").
+- launchd then records the new build and starts it 5 seconds later.
+
 ## Uninstall
 
 1. ✋ → turn off Start at Login, which removes the launch agent. Then ✋ → Quit TouchBridge.
@@ -357,8 +381,11 @@ swift test
 ```
 
 - `swift test` runs the unit tests, the delivery tests and the replay of a real panel recording.
-- `./scripts/bundle.sh` builds and signs `build/TouchBridge.app` for development.
+- `./scripts/bundle.sh` builds and signs `build/TouchBridge.app`: one app for Apple silicon and Intel, macOS 11 and later. It carries Apple's back-deployment copy of the Swift concurrency library, which macOS 11 lacks; macOS 12 and later use their own.
 - `./scripts/install.sh` builds, installs to `~/Applications` and restarts the login item.
+- `swift scripts/make-icon.swift` redraws the app icon, `Resources/AppIcon.icns`.
+- Release downloads are built with `TOUCHBRIDGE_SIGN_IDENTITY="TouchBridge Release" ./scripts/bundle.sh`. That certificate is only for releases, so the permissions of people who download TouchBridge survive updates.
+- Calls newer than macOS 11 go through `Sources/TouchPlatform/Compatibility.swift`, which makes the newer call wherever it exists.
 - `CHANGELOG.md` lists the changes in each version.
 
 | Path | Contents |
@@ -376,7 +403,8 @@ swift test
   - a few private calls, looked up at runtime.
 
   A macOS update can break individual features; where a private call is missing, that feature turns off and the rest keeps working. This is not App Store material.
-- **One tested setup.** It's a personal project, tested on one monitor, one Mac and one macOS version.
+- **Two tested setups.** It's a personal project, tested on one monitor with two Macs: Apple silicon with macOS 15.7, and Intel with macOS 11.7.
+- **Not notarized.** Without a paid Apple developer account, the download is signed with a self-signed certificate, so macOS asks you to approve it on first start.
 - **The cursor is borrowed briefly.** Warp delivery and some system gestures move the hidden cursor for a fraction of a second. If you're using the trackpad at that exact moment, the cursor returns to where it was before.
 
 ## Credits

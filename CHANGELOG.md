@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 (2026-12-08)
+
+- **Runs on macOS 11 (Big Sur) and later, on Intel Macs as well as Apple silicon.** It's one universal app.
+  - Tested with the ARZOPA panel on a 2014 Intel MacBook Pro with macOS 11.7. Every gesture works as on macOS 15, including Mission Control, Spaces, Launchpad, Show Desktop, Notification Center and Safari's page swipes.
+  - On macOS 11 the app uses its own copy of Apple's Swift concurrency library, which that system lacks. macOS 12 and later use their own.
+  - The few calls newer than macOS 11 go through helpers that make the same call as before wherever it exists, so macOS 15 runs exactly what 1.1.0 ran.
+- **A download.** The GitHub release has the app ready to use.
+  - It's signed with a release certificate, so macOS keeps its permissions across updates.
+  - It isn't notarized. The README's Install section shows how to open it the first time.
+- **An app icon**, instead of the blank one Finder showed. `scripts/make-icon.swift` draws it.
+
 ## 1.1.0 (2026-10-11)
 
 - **Touch Mode menu** (✋ → Touch Mode). It resets to Gestures at each start, and the menu-bar icon shows a special mode.
