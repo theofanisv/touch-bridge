@@ -28,6 +28,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Framewor
 lipo -create "$HOST_BIN" "$OTHER_BIN" -output "$EXE"
 cp "$CONCURRENCY" "$APP/Contents/Frameworks/"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 mkdir -p "$APP/Contents/Library/LaunchAgents"
 cp Resources/com.theofanis.touchbridge.plist "$APP/Contents/Library/LaunchAgents/"
 
