@@ -383,7 +383,7 @@ final class Deliverer {
 final class PressJournal {
     private let url: URL
 
-    init(url: URL = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support/TouchBridge/press.json")) {
+    init(url: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPath("Library/Application Support/TouchBridge/press.json")) {
         self.url = url
     }
 

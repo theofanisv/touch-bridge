@@ -1,5 +1,6 @@
 import AppKit
 import ServiceManagement
+import TouchPlatform
 
 /// "Start at Login": a classic per-user launch agent (~/Library/LaunchAgents) that runs the installed
 /// app's executable by path. launchd starts TouchBridge at login and restarts it after a crash; a normal
@@ -14,7 +15,7 @@ enum LoginItem {
     private static let legacyPlistName = "com.theofanis.touchbridge.plist"
 
     static var plistURL: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/LaunchAgents/\(label).plist")
+        FileManager.default.homeDirectoryForCurrentUser.appendingPath("Library/LaunchAgents/\(label).plist")
     }
     private static var service: String { "gui/\(getuid())/\(label)" }
 
@@ -68,6 +69,7 @@ enum LoginItem {
 
     /// Removes the earlier SMAppService login item, which can no longer start rebuilt copies.
     static func removeLegacyRegistration() -> Bool {
+        guard #available(macOS 13, *) else { return false }   // no SMAppService, so nothing registered with it
         let legacy = SMAppService.agent(plistName: legacyPlistName)
         guard legacy.status == .enabled || legacy.status == .requiresApproval else { return false }
         try? legacy.unregister()

@@ -31,21 +31,21 @@ final class Probe {
         source.start()
 
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(seconds: 1)
             readFeatureReports()
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(seconds: 2)
             if !source.hasMatchedDevice {
                 recorder.log("no HID device for the panel — another driver may own it at USB level (e.g. UPDD). Check: ioreg -r -n ILITEK-TOUCH | grep UsbExclusiveOwner")
             }
         }
         Task { @MainActor in
             while true {
-                try? await Task.sleep(for: .seconds(5))
+                try? await Task.sleep(seconds: 5)
                 recorder.log(summary(final: false))
             }
         }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(duration))
+            try? await Task.sleep(seconds: duration)
             finish()
         }
         dispatchMain()
@@ -114,7 +114,7 @@ final class Probe {
 
 /// Owns the probe's files and statistics. Report recording happens only on the HID queue.
 final class ProbeRecorder: @unchecked Sendable {
-    static let logDirectory = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Logs/TouchBridge")
+    static let logDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPath("Library/Logs/TouchBridge")
 
     let reportsURL: URL
     private let logURL: URL
@@ -130,9 +130,9 @@ final class ProbeRecorder: @unchecked Sendable {
 
     init(directory: URL, stamp: String) {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        reportsURL = directory.appending(path: "probe-\(stamp).jsonl")
-        logURL = directory.appending(path: "probe-\(stamp).log")
-        summaryURL = directory.appending(path: "probe-\(stamp)-summary.txt")
+        reportsURL = directory.appendingPath("probe-\(stamp).jsonl")
+        logURL = directory.appendingPath("probe-\(stamp).log")
+        summaryURL = directory.appendingPath("probe-\(stamp)-summary.txt")
         FileManager.default.createFile(atPath: reportsURL.path, contents: nil)
         FileManager.default.createFile(atPath: logURL.path, contents: nil)
         reports = try? FileHandle(forWritingTo: reportsURL)
@@ -167,7 +167,7 @@ final class ProbeRecorder: @unchecked Sendable {
     func snapshot() -> ProbeStats { lock.withLock { stats } }
 
     func log(_ message: String) {
-        let line = "\(Date().formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).second(.twoDigits).secondFraction(.fractional(3)))) \(message)\n"
+        let line = "\(Date().clockStamp) \(message)\n"
         FileHandle.standardError.write(Data(line.utf8))
         if let handle = try? FileHandle(forWritingTo: logURL) {
             handle.seekToEndOfFile()

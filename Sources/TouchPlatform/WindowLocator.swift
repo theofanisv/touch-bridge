@@ -38,7 +38,7 @@ public final class AppDirectory: @unchecked Sendable {
         guard let url = NSRunningApplication(processIdentifier: pid)?.bundleURL else { return false }
         return lock.withLock {
             if let known = chromium[url.path] { return known }
-            let frameworks = (try? FileManager.default.contentsOfDirectory(atPath: url.appending(path: "Contents/Frameworks").path)) ?? []
+            let frameworks = (try? FileManager.default.contentsOfDirectory(atPath: url.appendingPath("Contents/Frameworks").path)) ?? []
             let result = frameworks.contains(where: AppTraits.isChromiumFramework(named:))
             chromium[url.path] = result
             return result

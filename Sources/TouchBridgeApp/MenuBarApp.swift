@@ -465,9 +465,9 @@ enum SingleInstance {
     nonisolated(unsafe) private static var descriptor: Int32 = -1
 
     static func acquire() -> Bool {
-        let dir = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support/TouchBridge")
+        let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPath("Library/Application Support/TouchBridge")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        descriptor = open(dir.appending(path: "instance.lock").path, O_CREAT | O_RDWR, 0o600)
+        descriptor = open(dir.appendingPath("instance.lock").path, O_CREAT | O_RDWR, 0o600)
         return descriptor >= 0 && flock(descriptor, LOCK_EX | LOCK_NB) == 0
     }
 
@@ -481,18 +481,18 @@ enum SingleInstance {
 
 /// Appends timestamped lines to ~/Library/Logs/TouchBridge/<name>.log.
 final class FileLog: @unchecked Sendable {
-    static let directory = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Logs/TouchBridge")
+    static let directory = FileManager.default.homeDirectoryForCurrentUser.appendingPath("Library/Logs/TouchBridge")
     private let url: URL
     private let lock = NSLock()
 
     init(name: String) {
         try? FileManager.default.createDirectory(at: Self.directory, withIntermediateDirectories: true)
-        url = Self.directory.appending(path: "\(name).log")
+        url = Self.directory.appendingPath("\(name).log")
         if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
     }
 
     func write(_ message: String) {
-        let stamp = Date().formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).second(.twoDigits).secondFraction(.fractional(3)))
+        let stamp = Date().clockStamp
         let line = Data("\(stamp) \(message)\n".utf8)
         lock.withLock {
             guard let handle = try? FileHandle(forWritingTo: url) else { return }

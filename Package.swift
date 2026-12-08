@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "TouchBridge",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v11)],
     targets: [
         .target(name: "TouchCore"),
         .target(name: "TouchPlatform", dependencies: ["TouchCore"]),
